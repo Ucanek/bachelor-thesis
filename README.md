@@ -1,13 +1,12 @@
-# xdev.blog-scraper
+# Automated Analysis of Security Blogs with Language Models
 Blog scraper scrape periodically security blogs and export it into JSON format
 
-This script loads the blog URLs from the Malpedia's latest RSS feed, filter the ones approved by the Legal department, process them using OpenAI and saves the information about malware into a json file.
+This script loads the blog URLs from the Malpedia's latest RSS feed, process them using OpenAI and saves the information about the threat into a json file.
 
 ## Deployment
 1. Clone this repository
-2. Install the requirements from the 'xdev.blog-scraper' directory: 'pip install -r requirements.txt'
+2. Install the requirements from the 'bachelor-thesis' directory: 'pip install -r requirements.txt'
 3. In the file '.env' fill in your OpenAI API key and endpoint URL (however, the default URL is set)
-4. Optional: you may add more blog sources approved by legal in the 'config.json' file. Open the file and add the new sources to the 'allowed_sources' list
 
 ## Usage
 This script needs Python 3.12 to run
@@ -28,4 +27,5 @@ The script records logs in the 'app.log'
 
 ### Examples
 
+'python3 main.py'
 'python3 main.py --output-file out --prompt-file malware_scraper/prompts/extract_info_prompt.txt'

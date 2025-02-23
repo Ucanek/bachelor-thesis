@@ -57,13 +57,13 @@ def filter_urls(urls: List[str], allowed_sources: List[str]) -> List[str]:
     return filtered_urls
 
 
-def main(output_file: str, prompt_file: str, debug: bool = False) -> None:
+def main(output_file: str, info_prompt_file: str, mitre_prompt_file: str, debug: bool = False) -> None:
     setup_logging(debug)
     urls = malpedia_rss_scraper.get_latest_articles()
     #allowed_sources = json_utils.read_json("config.json")["allowed_sources"]
     #filtered_urls = filter_urls(urls, allowed_sources)
     if urls:
-        latest_urls_processor.process_latest_urls(urls, output_file, prompt_file)
+        latest_urls_processor.process_latest_urls(urls, output_file, info_prompt_file, mitre_prompt_file)
     else:
         logging.info("No new blogs found.")
 
@@ -71,9 +71,10 @@ def main(output_file: str, prompt_file: str, debug: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Process URLs from Malpedia latest RSS feed.")
     parser.add_argument('--output-file', type=str, default='processed_blogs', help='Path to the output file.')
-    parser.add_argument('--prompt-file', type=str, default='./malware_scraper/prompts/extract_info_prompt.txt', help='Path to the prompt to extract information.')
+    parser.add_argument('--info-prompt-file', type=str, default='./malware_scraper/prompts/info_prompt.txt', help='Path to the prompt to extract information.')
+    parser.add_argument('--mitre-prompt-file', type=str, default='./malware_scraper/prompts/mitre_prompt.txt', help='Path to the prompt to map to MITRE ATT&CK.')
     parser.add_argument('--debug', action='store_true', help='Enable debug logging.')
 
     args = parser.parse_args()
 
-    main(args.output_file, args.prompt_file, args.debug)
+    main(args.output_file, args.info_prompt_file, args.mitre_prompt_file, args.debug)

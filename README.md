@@ -10,10 +10,13 @@ This script loads the blog URLs from the Malpedia's latest RSS feed, process the
 
 ## Usage
 This script needs Python 3.12 to run
+
 The default directory where the information is stored is 'processed_blogs'
+
 The default path to the prompt is 'malware_scraper/prompts/extract_info_prompt.txt'
 
 The script generates 'processed_urls.json' where are already processed URLs stored
+
 The script records logs in the 'app.log'
 
 ### Command line arguments
@@ -22,10 +25,12 @@ The script records logs in the 'app.log'
 | ----------------------------- | ------------------------------------------------------------- |
 | -h, --help                    | show help message and exit                                    |
 | --output-file OUTPUT          | location for the output files                                 |
-| --prompt-file PROMPT          | location for the prompt for the AI                            |    
+| --info-prompt-file INFO       | location for the prompt for the AI to extract info            |
+| --mitre-prompt-file MITRE     | location for the prompt for the AI to map to MITRE ATT&CK     |
 
 
 ### Examples
 
 'python3 main.py'
+
 'python3 main.py --output-file out --prompt-file malware_scraper/prompts/extract_info_prompt.txt'

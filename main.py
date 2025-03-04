@@ -11,7 +11,7 @@ from malware_scraper import json_utils, latest_urls_processor
 
 def setup_logging(debug: bool) -> None:
     file_level = logging.DEBUG if debug else logging.INFO
-    console_level = logging.ERROR
+    console_level = logging.INFO
 
     logger = logging.getLogger()
     logger.setLevel(logging.DEBUG)

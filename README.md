@@ -1,36 +1,109 @@
 # Automated Analysis of Security Blogs with Language Models
-Blog scraper scrape periodically security blogs and export it into JSON format
 
-This script loads the blog URLs from the Malpedia's latest RSS feed, process them using OpenAI and saves the information about the threat into a json file.
+This project scrapes security blogs periodically, processes them using Language Models, and exports the analysis results into JSON format. It is designed to extract key information about malware and cyber threats from security blog posts and map them to the MITRE ATT&CK framework.
+
+## Features
+
+*   **Scrapes Latest Security Blog Articles:** Fetches the latest articles from Malpedia's RSS feed.
+*   **Processes Blogs with Language Models:** Uses OpenAI's models to extract threat information and map techniques to MITRE ATT&CK.
+*   **Saves Output to JSON:** Exports extracted information and MITRE ATT&CK mappings into JSON files, organized by blog post.
+*   **Dockerized Deployment:**  Easily deployable and runnable using Docker.
+*   **Logging:**  Logs application activity to `app.log` for monitoring and debugging.
+*   **Processed URL Tracking:**  Keeps track of processed URLs in `processed_urls.json` to avoid reprocessing.
 
 ## Deployment
-1. Clone this repository
-2. Install the requirements from the 'bachelor-thesis' directory: 'pip install -r requirements.txt'
-3. In the file '.env' fill in your OpenAI API key and endpoint URL (however, the default URL is set)
+
+There are two main ways to deploy and run this application: directly using Python, or using Docker.
+
+### 1. Python Deployment (Directly on your System)
+
+1.  **Clone this repository:**
+    ```bash
+    git clone <repository_url>
+    cd bachelor-thesis
+    ```
+2.  **Install Python Requirements:**
+    ```bash
+    pip install -r requirements.txt
+    ```
+3.  **Configure OpenAI API Key:**
+    *   Create a `.env` file in the `bachelor-thesis` directory.
+    *   Add your OpenAI API key and endpoint URL to the `.env` file. For example:
+        ```
+        OPENAI_API_KEY=your_openai_api_key_here
+        OPENAI_API_ENDPOINT=https://api.openai.com/v1/chat/completions # (Default URL, optional to set)
+        ```
+
+### 2. Docker Deployment
+
+1.  **Clone this repository:**
+    ```bash
+    git clone <repository_url>
+    cd bachelor-thesis
+    ```
+2.  **Build and Run with Docker Compose:**
+    ```bash
+    docker-compose up --build -d
+    ```
+    This command builds the Docker image and starts the container in detached mode. Ensure you have Docker Desktop running.
 
 ## Usage
-This script needs Python 3.12 to run
 
-The default directory where the information is stored is 'processed_blogs'
+### Running with Python (Directly on your System)
 
-The default path to the prompt is 'malware_scraper/prompts/extract_info_prompt.txt'
+*   **Prerequisites:** Python 3.9 or higher is required. Ensure you have installed the requirements as described in the Deployment section.
+*   **Command:**
+    ```bash
+    python main.py [options]
+    ```
+*   **Default Execution:**
+    ```bash
+    python main.py
+    ```
+    This will run the script with default settings, processing new blog posts from the Malpedia RSS feed and saving the output to the `processed_blogs` directory.
 
-The script generates 'processed_urls.json' where are already processed URLs stored
+### Running with Docker
 
-The script records logs in the 'app.log'
+The Docker container runs the application automatically. To interact with the running application:
 
-### Command line arguments
+*   **View Logs:**
+    ```bash
+    docker-compose logs app
+    ```
+    This command shows the logs of the `app` service, allowing you to monitor the application's progress.
 
-| Argument                      | Description                                                   |
-| ----------------------------- | ------------------------------------------------------------- |
-| -h, --help                    | show help message and exit                                    |
-| --output-file OUTPUT          | location for the output files                                 |
-| --info-prompt-file INFO       | location for the prompt for the AI to extract info            |
-| --mitre-prompt-file MITRE     | location for the prompt for the AI to map to MITRE ATT&CK     |
+*   **Restart the Application:**
+    ```bash
+    docker-compose restart app
+    ```
+    Restarts the Docker container, effectively restarting the application.
 
+*   **Run with Specific Parameters (using `docker-compose run`):**
+    To run the application with specific command-line arguments using Docker, use the `docker-compose run` command to override the default command:
+    ```bash
+    docker-compose run app python main.py --output-file different_output --info-prompt-file malware_scraper/prompts/info_prompt.txt --mitre-prompt-file malware_scraper/prompts/mitre_prompt.txt
+    ```
+    Replace the parameters with your desired values. This command will run a new container with the specified parameters without changing the default configuration in `docker-compose.yml`.
 
-### Examples
+### Command Line Arguments
 
-'python3 main.py'
+The `main.py` script accepts the following command-line arguments:
 
-'python3 main.py --output-file out --prompt-file malware_scraper/prompts/extract_info_prompt.txt'
+| Argument                      | Description                                                   | Default Value                                                    |
+| ----------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `-h, --help`                  | Show help message and exit                                    | N/A                                                              |
+| `--output-file OUTPUT`        | Location for the output files                                 | `processed_blogs`                                                |
+| `--info-prompt-file INFO`     | Location for the prompt for the AI to extract info            | `malware_scraper/prompts/info_prompt.txt`                       |
+| `--mitre-prompt-file MITRE`   | Location for the prompt for the AI to map to MITRE ATT&CK     | `malware_scraper/prompts/mitre_prompt.txt`                      |
+| `--debug`                     | Enable debug logging                                          | `False`                                                          |
+
+### Output Files
+
+*   `processed_urls.json`:  Keeps track of URLs that have already been processed to prevent reprocessing.
+*   `app.log`:  Log file for application events, including errors and informational messages.
+*   `processed_blogs/`:  Default directory for output JSON files, organized into subdirectories by blog post title.
+    *   `processed_blogs/[blog_name]/info_[blog_name].json`: JSON file containing extracted information about the threat.
+    *   `processed_blogs/[blog_name]/mitre_[blog_name].json`: JSON file containing MITRE ATT&CK mappings.
+    *   `processed_blogs/[blog_name]/image_[blog_name].png`:  Generated image representing the threat (if image generation is enabled and successful).
+
+---

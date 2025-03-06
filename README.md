@@ -8,35 +8,8 @@ This project scrapes security blogs periodically, processes them using Language 
 *   **Processes Blogs with Language Models:** Uses OpenAI's models to extract threat information and map techniques to MITRE ATT&CK.
 *   **Saves Output to JSON:** Exports extracted information and MITRE ATT&CK mappings into JSON files, organized by blog post.
 *   **Dockerized Deployment:**  Easily deployable and runnable using Docker.
-*   **Centralized Configuration:**  Configuration parameters are managed through `config.json` file.
-*   **Logging:**  Logs application activity to `app.log` with configurable log level.
+*   **Logging:**  Logs application activity to `app.log` for monitoring and debugging.
 *   **Processed URL Tracking:**  Keeps track of processed URLs in `processed_urls.json` to avoid reprocessing.
-
-## Configuration
-
-The application is configured via the `config.json` file located in the project root. This file allows you to customize various settings such as API keys, file paths, and logging level.
-
-**`config.json` Structure:**
-```json
-{
-  "openai_api_key": "YOUR_API_KEY",
-  "openai_api_endpoint": "https://api.openai.com/v1/chat/completions",
-  "output_file_path": "processed_blogs",
-  "info_prompt_file_path": "malware_scraper/prompts/info_prompt.txt",
-  "mitre_prompt_file_path": "malware_scraper/prompts/mitre_prompt.txt",
-  "log_level": "INFO",
-  "allowed_sources_file_path": "allowed_sources.json" 
-}
-```
-
--   **`openai_api_key`**:  Your OpenAI API key. **Required**.
--   `openai_api_endpoint`:  OpenAI API endpoint URL. Default: `https://api.openai.com/v1/chat/completions`.
--   `output_file_path`:  Directory where processed blog output files will be saved. Default: `processed_blogs`.
--   `info_prompt_file_path`:  Path to the prompt file used for extracting general threat information. Default: `malware_scraper/prompts/info_prompt.txt`.
--   `mitre_prompt_file_path`: Path to the prompt file used for MITRE ATT&CK mapping. Default: `malware_scraper/prompts/mitre_prompt.txt`.
--   `log_level`:  Default logging level for the application (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`). Default: `INFO`.
--   `allowed_sources_file_path`: Path to the allowed sources JSON file (currently not used). Default: `allowed_sources.json`.
-
 
 ## Deployment
 
@@ -53,8 +26,13 @@ There are two main ways to deploy and run this application: directly using Pytho
     ```bash
     pip install -r requirements.txt
     ```
-3.  **Configure via `config.json`:**
-    *   Modify the `config.json` file in the `bachelor-thesis` directory to set your OpenAI API key and other configurations.
+3.  **Configure OpenAI API Key:**
+    *   Create a `.env` file in the `bachelor-thesis` directory.
+    *   Add your OpenAI API key and endpoint URL to the `.env` file. For example:
+        ```
+        OPENAI_API_KEY=your_openai_api_key_here
+        OPENAI_API_ENDPOINT=https://api.openai.com/v1/chat/completions # (Default URL, optional to set)
+        ```
 
 ### 2. Docker Deployment
 
@@ -68,13 +46,12 @@ There are two main ways to deploy and run this application: directly using Pytho
     docker-compose up --build -d
     ```
     This command builds the Docker image and starts the container in detached mode. Ensure you have Docker Desktop running.
-    *   **Configuration**:  For Docker deployment, you should configure the application by modifying the `config.json` file in your local repository. The Docker container will use this configuration. For sensitive information like API keys, consider using Docker secrets or environment variables (not yet implemented in this README).
 
 ## Usage
 
 ### Running with Python (Directly on your System)
 
-*   **Prerequisites:** Python 3.9 or higher is required. Ensure you have installed the requirements and configured `config.json` as described in the Deployment section.
+*   **Prerequisites:** Python 3.9 or higher is required. Ensure you have installed the requirements as described in the Deployment section.
 *   **Command:**
     ```bash
     python main.py [options]
@@ -83,50 +60,50 @@ There are two main ways to deploy and run this application: directly using Pytho
     ```bash
     python main.py
     ```
-    This will run the script with configurations from `config.json`, processing new blog posts from the Malpedia RSS feed and saving the output to the directory specified in `config.json` (`processed_blogs` by default).
+    This will run the script with default settings, processing new blog posts from the Malpedia RSS feed and saving the output to the `processed_blogs` directory.
 
 ### Running with Docker
 
-The Docker container runs the application automatically using the configuration from `config.json`. To interact with the running application:
+The Docker container runs the application automatically. To interact with the running application:
 
 *   **View Logs:**
     ```bash
     docker-compose logs app
     ```
-    This command shows the logs of the `app` service.
+    This command shows the logs of the `app` service, allowing you to monitor the application's progress.
 
 *   **Restart the Application:**
     ```bash
     docker-compose restart app
     ```
-    Restarts the Docker container.
+    Restarts the Docker container, effectively restarting the application.
 
-*   **Run with Specific Parameters (using command-line overrides):**
-    You can override configurations from `config.json` by using command-line arguments with `docker-compose run app`:
+*   **Run with Specific Parameters (using `docker-compose run`):**
+    To run the application with specific command-line arguments using Docker, use the `docker-compose run` command to override the default command:
     ```bash
-    docker-compose run app python main.py --output-file different_output --log-level DEBUG
+    docker-compose run app python main.py --output-file different_output --info-prompt-file malware_scraper/prompts/info_prompt.txt --mitre-prompt-file malware_scraper/prompts/mitre_prompt.txt
     ```
-    This will run a new container, overriding the `output_file_path` and `log_level` settings from `config.json` with the provided command-line values.
+    Replace the parameters with your desired values. This command will run a new container with the specified parameters without changing the default configuration in `docker-compose.yml`.
 
 ### Command Line Arguments
 
-The `main.py` script accepts the following command-line arguments to override configurations from `config.json`:
+The `main.py` script accepts the following command-line arguments:
 
-| Argument                      | Description                                                   | Default Value (from `config.json`)                                                    |
-| ----------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `-h, --help`                  | Show help message and exit                                    | N/A                                                                                     |
-| `--output-file OUTPUT`        | Location for the output files                                 | Value of `output_file_path` in `config.json` (`processed_blogs` default)                 |
-| `--info-prompt-file INFO`     | Location for the prompt for the AI to extract info            | Value of `info_prompt_file_path` in `config.json` (`malware_scraper/prompts/info_prompt.txt` default) |
-| `--mitre-prompt-file MITRE`   | Location for the prompt for the AI to map to MITRE ATT&CK     | Value of `mitre_prompt_file_path` in `config.json` (`malware_scraper/prompts/mitre_prompt.txt` default) |
-| `--debug`                     | Enable debug logging                                          | `True` if `log_level` in `config.json` is set to `DEBUG`, `False` otherwise (`INFO` default)         |
+| Argument                      | Description                                                   | Default Value                                                    |
+| ----------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `-h, --help`                  | Show help message and exit                                    | N/A                                                              |
+| `--output-file OUTPUT`        | Location for the output files                                 | `processed_blogs`                                                |
+| `--info-prompt-file INFO`     | Location for the prompt for the AI to extract info            | `malware_scraper/prompts/info_prompt.txt`                       |
+| `--mitre-prompt-file MITRE`   | Location for the prompt for the AI to map to MITRE ATT&CK     | `malware_scraper/prompts/mitre_prompt.txt`                      |
+| `--debug`                     | Enable debug logging                                          | `False`                                                          |
 
 ### Output Files
 
-*   `processed_urls.json`:  Keeps track of processed URLs.
-*   `app.log`:  Log file for application events.
-*   `processed_blogs/`:  Default output directory (configurable in `config.json`).
-    *   `processed_blogs/[blog_name]/info_[blog_name].json`: Info JSON file.
-    *   `processed_blogs/[blog_name]/mitre_[blog_name].json`: MITRE JSON file.
-    *   `processed_blogs/[blog_name]/image_[blog_name].png`: Threat image (if generated).
+*   `processed_urls.json`:  Keeps track of URLs that have already been processed to prevent reprocessing.
+*   `app.log`:  Log file for application events, including errors and informational messages.
+*   `processed_blogs/`:  Default directory for output JSON files, organized into subdirectories by blog post title.
+    *   `processed_blogs/[blog_name]/info_[blog_name].json`: JSON file containing extracted information about the threat.
+    *   `processed_blogs/[blog_name]/mitre_[blog_name].json`: JSON file containing MITRE ATT&CK mappings.
+    *   `processed_blogs/[blog_name]/image_[blog_name].png`:  Generated image representing the threat (if image generation is enabled and successful).
 
 ---

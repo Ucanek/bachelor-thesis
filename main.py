@@ -1,10 +1,6 @@
 import argparse
-import json
 import logging
 import os
-
-config = json_utils.read_json("config.json")
-
 import urllib.parse
 
 from typing import List
@@ -14,9 +10,8 @@ from malware_scraper import json_utils, latest_urls_processor
 
 
 def setup_logging(debug: bool) -> None:
-    log_level_str = config.get("log_level", "INFO").upper()
-    file_level = logging.DEBUG if debug else logging.getLevelName(log_level_str)
-    console_level = logging.INFO # Keeping console_level as INFO for now, can be configurable later
+    file_level = logging.DEBUG if debug else logging.INFO
+    console_level = logging.INFO
 
     logger = logging.getLogger()
     logger.setLevel(logging.DEBUG)
@@ -62,29 +57,24 @@ def filter_urls(urls: List[str], allowed_sources: List[str]) -> List[str]:
     return filtered_urls
 
 
-def main(output_file_config: str, info_prompt_file_config: str, mitre_prompt_file_config: str, debug_config: bool = False) -> None:
-    setup_logging(debug_config)
+def main(output_file: str, info_prompt_file: str, mitre_prompt_file: str, debug: bool = False) -> None:
+    setup_logging(debug)
     urls = malpedia_rss_scraper.get_latest_articles()
-    allowed_sources = json_utils.read_json("allowed_sources.json")["allowed_sources"] # keeping allowed_sources loading for now
-    filtered_urls = filter_urls(urls, allowed_sources)
-    if filtered_urls:
-        latest_urls_processor.process_latest_urls(filtered_urls, output_file_config, info_prompt_file_config, mitre_prompt_file_config)
+    #allowed_sources = json_utils.read_json("config.json")["allowed_sources"]
+    #filtered_urls = filter_urls(urls, allowed_sources)
+    if urls:
+        latest_urls_processor.process_latest_urls(urls, output_file, info_prompt_file, mitre_prompt_file)
     else:
-        logging.info("No new blogs found after filtering.")
+        logging.info("No new blogs found.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Process URLs from Malpedia latest RSS feed.")
-    parser.add_argument('--output-file', type=str, default=config.get('output_file_path'), help=f"Path to the output file (default: {config.get('output_file_path')})")
-    parser.add_argument('--info-prompt-file', type=str, default=config.get('info_prompt_file_path'), help=f"Path to the prompt for the AI to extract info (default: {config.get('info_prompt_file_path')})")
-    parser.add_argument('--mitre-prompt-file', type=str, default=config.get('mitre_prompt_file_path'), help=f"Path to the prompt to map to MITRE ATT&CK (default: {config.get('mitre_prompt_file_path')})")
-    parser.add_argument('--debug', action='store_true', default=config.get('log_level') == 'DEBUG', help=f"Enable debug logging (default: {config.get('log_level') == 'DEBUG'})") # default debug from config
+    parser.add_argument('--output-file', type=str, default='processed_blogs', help='Path to the output file.')
+    parser.add_argument('--info-prompt-file', type=str, default='./malware_scraper/prompts/info_prompt.txt', help='Path to the prompt to extract information.')
+    parser.add_argument('--mitre-prompt-file', type=str, default='./malware_scraper/prompts/mitre_prompt.txt', help='Path to the prompt to map to MITRE ATT&CK.')
+    parser.add_argument('--debug', action='store_true', help='Enable debug logging.')
 
     args = parser.parse_args()
 
-    main(
-        output_file_config=args.output_file,
-        info_prompt_file_config=args.info_prompt_file,
-        mitre_prompt_file_config=args.mitre_prompt_file,
-        debug_config=args.debug
-    )
+    main(args.output_file, args.info_prompt_file, args.mitre_prompt_file, args.debug)

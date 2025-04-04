@@ -23,7 +23,7 @@ def setup_logging(debug: bool) -> None:
     console_handler.setFormatter(formatter)
     logger.addHandler(console_handler)
 
-    file_handler = logging.FileHandler(os.path.join('.', 'app.log'))
+    file_handler = logging.FileHandler(os.path.join('.', 'app.log'), encoding='utf-8')
     file_handler.setLevel(file_level)
     file_handler.setFormatter(formatter)
     logger.addHandler(file_handler)

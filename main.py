@@ -60,11 +60,10 @@ def filter_urls(urls: List[str], allowed_sources: List[str]) -> List[str]:
 def main(output_file: str, info_prompt_file: str, mitre_prompt_file: str, merge_prompt_file: str, debug: bool = False) -> None:
     setup_logging(debug)
     urls = malpedia_rss_scraper.get_latest_articles()
-    #allowed_sources = json_utils.read_json("config.json")["allowed_sources"]
-    #filtered_urls = filter_urls(urls, allowed_sources)
-    #urls = [ "https://www.lookout.com/threat-intelligence/article/lookout-discovers-new-spyware-by-north-korean-apt37", "https://gootloader.wordpress.com/2025/03/31/gootloader-returns-malware-hidden-in-google-ads-for-legal-documents/"]
-    if urls:
-        latest_urls_processor.process_latest_urls(urls, output_file, info_prompt_file, mitre_prompt_file, merge_prompt_file)
+    allowed_sources = json_utils.read_json("allowed_sources.json")["allowed_sources"]
+    filtered_urls = filter_urls(urls, allowed_sources)
+    if filtered_urls:
+        latest_urls_processor.process_latest_urls(filtered_urls, output_file, info_prompt_file, mitre_prompt_file, merge_prompt_file)
     else:
         logging.info("No new blogs found.")
 

@@ -13,38 +13,29 @@ This project scrapes security blogs periodically, processes them using Language 
 
 ## Deployment
 
-There are two main ways to deploy and run this application: directly using Python, or using Docker.
-
-### 1. Python Deployment (Directly on your System)
-
 1.  **Clone this repository:**
     ```bash
     git clone <repository_url>
     cd bachelor-thesis
     ```
-2.  **Install Python Requirements:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-3.  **Configure OpenAI API Key:**
+2.  **Configure OpenAI API Key:**
     *   Fill in your OpenAI API key and endpoint URL in the existing `.env` file located in the `bachelor-thesis/malware_scraper` directory. For example:
         ```
         OPENAI_API_KEY=your_openai_api_key_here
         OPENAI_API_ENDPOINT=https://api.openai.com/v1/chat/completions # (Default URL, optional to set)
         ```
-
-### 2. Docker Deployment
-
-1.  **Clone this repository:**
-    ```bash
-    git clone <repository_url>
-    cd bachelor-thesis
-    ```
-2.  **Build and Run with Docker Compose:**
-    ```bash
-    docker-compose up --build -d
-    ```
-    This command builds the Docker image and starts the container in detached mode. Ensure you have Docker Desktop running.
+3.  **Choose your deployment method:**
+    *   **Python Deployment (Directly on your System):**
+        *   Install Python Requirements:
+            ```bash
+            pip install -r requirements.txt
+            ```
+    *   **Docker Deployment:**
+        *   Build and Run with Docker Compose:
+            ```bash
+            docker-compose up --build -d
+            ```
+            This command builds the Docker image and starts the container in detached mode. Ensure you have Docker Desktop running.
 
 ## Usage
 

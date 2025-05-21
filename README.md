@@ -27,7 +27,7 @@ There are two main ways to deploy and run this application: directly using Pytho
     pip install -r requirements.txt
     ```
 3.  **Configure OpenAI API Key:**
-    *   Create a `.env` file in the `bachelor-thesis` directory.
+    *   Create a `.env` file in the `bachelor-thesis/malware_scraper` directory.
     *   Add your OpenAI API key and endpoint URL to the `.env` file. For example:
         ```
         OPENAI_API_KEY=your_openai_api_key_here

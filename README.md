@@ -97,6 +97,12 @@ The `main.py` script accepts the following command-line arguments:
 | `--mitre-prompt-file MITRE`   | Location for the prompt for the AI to map to MITRE ATT&CK     | `malware_scraper/prompts/mitre_prompt.txt`                      |
 | `--debug`                     | Enable debug logging                                          | `False`                                                          |
 
+### Allowed Sources Configuration
+
+The script uses the `allowed_sources.json` file to filter the RSS feed entries. Only URLs from sources listed in this JSON file will be processed. This allows you to control which blogs the scraper fetches articles from.
+
+To process all URLs from the RSS feed without filtering, you can modify the `main.py` file. Comment out lines 63 and 64 (loading and applying the filter) and change line 65 from `if filtered_urls:` to `if urls:`.
+
 ### Output Files
 
 *   `processed_urls.json`:  Keeps track of URLs that have already been processed to prevent reprocessing.
